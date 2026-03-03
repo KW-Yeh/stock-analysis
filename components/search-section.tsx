@@ -23,6 +23,31 @@ export function SearchSection({ onSearch, isLoading }: SearchSectionProps) {
   const [eps, setEps] = useState("");
   const [sigma, setSigma] = useState("1");
   const [errors, setErrors] = useState<{ ticker?: string; eps?: string }>({});
+  const [epsLoading, setEpsLoading] = useState(false);
+  const [epsHint, setEpsHint] = useState<string | null>(null);
+
+  async function fetchTrailingEPS(t: string) {
+    if (!/^\d{4,6}$/.test(t)) return;
+    setEpsLoading(true);
+    setEpsHint(null);
+    try {
+      const res = await fetch(`/api/eps/${t}`);
+      const data = await res.json();
+      if (!res.ok || data.trailingEPS == null) return;
+      const value = parseFloat(data.trailingEPS.toFixed(2));
+      setEps(String(value));
+      setEpsHint(`近四季累計（${data.latestQuarter}）`);
+    } catch {
+      // silently ignore — user can still type EPS manually
+    } finally {
+      setEpsLoading(false);
+    }
+  }
+
+  function handleTickerBlur() {
+    const t = ticker.trim().toUpperCase();
+    if (t) fetchTrailingEPS(t);
+  }
 
   function validate(): boolean {
     const newErrors: { ticker?: string; eps?: string } = {};
@@ -53,58 +78,76 @@ export function SearchSection({ onSearch, isLoading }: SearchSectionProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm sm:flex-row sm:items-end"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-6 shadow-sm"
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="ticker">股票代號</Label>
-        <Input
-          id="ticker"
-          placeholder="例：2330"
-          value={ticker}
-          onChange={(e) => setTicker(e.target.value)}
-          className="w-36"
-          maxLength={6}
-        />
-        {errors.ticker && (
-          <p className="text-xs text-destructive">{errors.ticker}</p>
-        )}
+      {/* Input row — height never changes regardless of errors */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="ticker">股票代號</Label>
+          <Input
+            id="ticker"
+            placeholder="例：2330"
+            value={ticker}
+            onChange={(e) => {
+              setTicker(e.target.value);
+              setEpsHint(null);
+            }}
+            onBlur={handleTickerBlur}
+            className="w-36"
+            maxLength={6}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between">
+            <Label htmlFor="eps">預估 EPS</Label>
+            {epsHint && (
+              <span className="text-xs text-muted-foreground">{epsHint}</span>
+            )}
+          </div>
+          <Input
+            id="eps"
+            placeholder={epsLoading ? "查詢中…" : "例：40.00"}
+            type="number"
+            step="0.01"
+            value={eps}
+            onChange={(e) => {
+              setEps(e.target.value);
+              setEpsHint(null);
+            }}
+            disabled={epsLoading}
+            className="w-36"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sigma">信心區間</Label>
+          <Select value={sigma} onValueChange={setSigma}>
+            <SelectTrigger id="sigma" className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SIGMA_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Button type="submit" disabled={isLoading || epsLoading}>
+          {isLoading ? "查詢中…" : "查詢分析"}
+        </Button>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="eps">預估 EPS</Label>
-        <Input
-          id="eps"
-          placeholder="例：40.00"
-          type="number"
-          step="0.01"
-          value={eps}
-          onChange={(e) => setEps(e.target.value)}
-          className="w-36"
-        />
-        {errors.eps && (
-          <p className="text-xs text-destructive">{errors.eps}</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="sigma">信心區間</Label>
-        <Select value={sigma} onValueChange={setSigma}>
-          <SelectTrigger id="sigma" className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SIGMA_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <Button type="submit" disabled={isLoading} className="sm:self-end">
-        {isLoading ? "查詢中…" : "查詢分析"}
-      </Button>
+      {/* Error row — appears below inputs, never shifts them */}
+      {(errors.ticker || errors.eps) && (
+        <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
+          <p className="w-36 text-xs text-destructive">{errors.ticker}</p>
+          <p className="w-36 text-xs text-destructive">{errors.eps}</p>
+        </div>
+      )}
     </form>
   );
 }
