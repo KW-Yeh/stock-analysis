@@ -63,7 +63,7 @@ export async function fetchStockData(ticker: string, token = "") {
   const infoRow = infoJson?.data?.find(
     (r: { stock_id: string }) => r.stock_id === ticker
   );
-  const name: string = infoRow?.company_name ?? ticker;
+  const name: string = infoRow?.stock_name ?? ticker;
 
   return {
     per: perJson.data,
