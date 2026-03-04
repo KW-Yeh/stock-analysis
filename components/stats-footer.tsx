@@ -34,8 +34,8 @@ export function StatsFooter({
   const noData = stats.sampleCount === 0;
 
   return (
-    <div className="w-full text-sm text-muted-foreground">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
+    <div className="w-full flex flex-col text-sm text-muted-foreground">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
         <div>
           <span className="font-medium">預估EPS</span>：{fmt2(forecastEPS)}
         </div>
@@ -55,10 +55,8 @@ export function StatsFooter({
           <span className="font-medium">樣本數</span>：
           {noData ? "N/A" : `${stats.sampleCount} 季`}
         </div>
-        <div className="col-span-1 sm:col-span-3 sm:text-right">
-          更新：{fmtDate(updatedAt)}
-        </div>
       </div>
+      <span className="text-right text-xs">更新：{fmtDate(updatedAt)}</span>
     </div>
   );
 }

@@ -1,13 +1,23 @@
 "use client";
 
+import { useEffect } from "react";
 import { useStockAnalysis } from "@/hooks/use-stock-analysis";
+import { useRecentTickers } from "@/hooks/use-recent-tickers";
 import { SearchSection } from "@/components/search-section";
+import { RecentSearches } from "@/components/recent-searches";
 import { StockCard } from "@/components/stock-card";
 
 export default function Home() {
   const { state, fetchAndAdd, removeStock, refreshStock } = useStockAnalysis();
+  const { recentTickers, addRecent } = useRecentTickers();
 
   const isAnyLoading = Object.values(state.loading).some(Boolean);
+
+  // Sync every successfully analyzed stock to IndexedDB
+  useEffect(() => {
+    state.stocks.forEach((s) => addRecent(s.ticker, s.name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.stocks]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -20,8 +30,14 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="container mx-auto space-y-8 px-4 py-8">
+      <main className="container mx-auto space-y-6 px-4 py-8">
         <SearchSection onSearch={fetchAndAdd} isLoading={isAnyLoading} />
+
+        <RecentSearches
+          tickers={recentTickers}
+          onAnalyze={fetchAndAdd}
+          loadingMap={state.loading}
+        />
 
         {/* Error messages */}
         {Object.entries(state.errors).map(([ticker, msg]) =>

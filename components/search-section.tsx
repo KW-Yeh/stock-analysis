@@ -99,7 +99,7 @@ export function SearchSection({ onSearch, isLoading }: SearchSectionProps) {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-center gap-2">
             <Label htmlFor="eps">預估 EPS</Label>
             {epsHint && (
               <span className="text-xs text-muted-foreground">{epsHint}</span>

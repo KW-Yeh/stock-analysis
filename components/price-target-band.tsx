@@ -18,7 +18,10 @@ function fmt(n: number): string {
   return n.toFixed(2);
 }
 
-export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps) {
+export function PriceTargetBand({
+  currentPrice,
+  targets,
+}: PriceTargetBandProps) {
   const { cheap, fair, expensive } = targets;
 
   // Buffer so the price marker is visible even at extremes
@@ -40,7 +43,9 @@ export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps)
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-medium text-muted-foreground">合理股價區間</h3>
+      <h3 className="text-sm font-medium text-muted-foreground">
+        合理股價區間
+      </h3>
 
       {/* Labels */}
       <div className="flex justify-between text-xs text-muted-foreground">
@@ -50,7 +55,7 @@ export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps)
       </div>
 
       {/* Color band */}
-      <div className="relative h-7 w-full overflow-hidden rounded-full">
+      <div className="relative h-5 md:h-6 w-full overflow-hidden rounded-full">
         {/* Green: below cheap */}
         <div
           className="absolute left-0 top-0 h-full bg-green-500"
@@ -77,7 +82,7 @@ export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps)
           <Tooltip>
             <TooltipTrigger asChild>
               <div
-                className="absolute top-0 h-full w-1 cursor-pointer bg-white shadow-lg"
+                className="absolute top-0 h-full border border-solid border-black w-1 cursor-pointer bg-white shadow-lg"
                 style={{
                   left: `${pricePct}%`,
                   transform: "translateX(-50%)",
@@ -86,12 +91,8 @@ export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps)
             </TooltipTrigger>
             <TooltipContent>
               <p>現價 {fmt(currentPrice)}</p>
-              {isAboveExpensive && (
-                <p className="text-red-400">高於昂貴價</p>
-              )}
-              {isBelowCheap && (
-                <p className="text-green-400">低於便宜價</p>
-              )}
+              {isAboveExpensive && <p className="text-red-400">高於昂貴價</p>}
+              {isBelowCheap && <p className="text-green-400">低於便宜價</p>}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -104,8 +105,8 @@ export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps)
             isAboveExpensive
               ? "destructive"
               : isBelowCheap
-              ? "outline"
-              : "secondary"
+                ? "outline"
+                : "secondary"
           }
         >
           現價：{fmt(currentPrice)}
@@ -113,9 +114,7 @@ export function PriceTargetBand({ currentPrice, targets }: PriceTargetBandProps)
         {isAboveExpensive && (
           <span className="text-xs text-destructive">偏貴</span>
         )}
-        {isBelowCheap && (
-          <span className="text-xs text-green-600">低估</span>
-        )}
+        {isBelowCheap && <span className="text-xs text-green-600">低估</span>}
       </div>
     </div>
   );
